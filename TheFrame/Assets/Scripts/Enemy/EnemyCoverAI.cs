@@ -30,10 +30,11 @@ public class EnemyCoverAI : MonoBehaviour
                 if (point == null || point.isOccupied)
                     continue;
 
-                //타겟과 거리가 가장 먼 엄폐 포인트를 찾음
                 float targetDis = Vector3.Distance(targetPoint, point.CoverPosition);
                 float enemyDis = Vector3.Distance(transform.position, point.CoverPosition);
 
+                //점수 계산 식 :
+                //(공격자와 엄폐 위치간의 거리) * 1.5 - (자신과 엄폐 위치간의 거리)
                 float score = (targetDis * 1.5f) - enemyDis;
 
                 if (bestScore < score)

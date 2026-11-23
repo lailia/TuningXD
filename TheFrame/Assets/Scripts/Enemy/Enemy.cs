@@ -19,6 +19,7 @@ public enum EnemyState
     attack,                 //공격
     reload,                 //재장전
     tracking,               //추적
+    inCover,
     lastLocationWatch,      //마지막 위치 주시
     runaway,                //도망
     dead                    //사망
@@ -537,8 +538,10 @@ public class Enemy : MonoBehaviour, IDamageable
         float totalDamage = damageInfo.damage - (damageInfo.damage * (reduce * 0.01f));
         currentHealth -= totalDamage;
 
+        //전투 중이 아닐 때 피격 시
         if (!(mission == EnemyMission.normalBattle))
         {
+            //엄폐 위치를 점유 중일 때 피격 시 점유를 해제
             if (coverPoint != null)
             {
                 coverPoint.ReleaseOccupied();
@@ -550,12 +553,19 @@ public class Enemy : MonoBehaviour, IDamageable
                 detectRadius,
                 damageInfo.attackerPosition);
 
-            targetPos = coverPoint.CoverPosition;
+            if(coverPoint!=null)
+            {
+                targetPos = coverPoint.CoverPosition;
 
-            startState = true;
+                startState = true;
 
-            mission = EnemyMission.search;
-            state = EnemyState.tracking;
+                mission = EnemyMission.search;
+                state = EnemyState.tracking;
+            }
+            else
+            {
+                //근처에 엄폐물이 없다면
+            }
         }
 
         if (currentHealth <= 0f)
