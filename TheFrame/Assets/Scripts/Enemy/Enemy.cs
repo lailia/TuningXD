@@ -19,7 +19,7 @@ public enum EnemyState
     attack,                 //공격
     reload,                 //재장전
     tracking,               //추적
-    inCover,
+    inCover,                //엄폐
     lastLocationWatch,      //마지막 위치 주시
     runaway,                //도망
     dead                    //사망
@@ -35,8 +35,10 @@ public class Enemy : MonoBehaviour, IDamageable
     //피해감소율
     private float reduce;
 
-    //해당 위치로 이동해야하는지 체크
-    private bool isMoving;
+    //스피드
+    [SerializeField]
+    private float speed = 2f;
+
     //대상을 바라봐야하는지 체크
     private bool isRotation;
     //죽었는지 체크
@@ -84,6 +86,9 @@ public class Enemy : MonoBehaviour, IDamageable
 
     //경계 지속 시간
     private float alertTime = 5f;
+
+    //엄폐 지속 시간
+    private float coverTime = 30f;
 
     //순찰 미션 관련----------------------------------------------------
     //순찰 지점
@@ -171,6 +176,11 @@ public class Enemy : MonoBehaviour, IDamageable
             case EnemyMission.watchGuard:
                 break;
             case EnemyMission.normalBattle:
+                if (state == EnemyState.inCover && detectionZone.isTargetDetected)
+                {
+                    state = EnemyState.attack;
+                    startState = true;
+                }
                 break;
         }
 
@@ -194,6 +204,9 @@ public class Enemy : MonoBehaviour, IDamageable
                 break;
             case EnemyState.tracking:
                 UpdateTracking();
+                break;
+            case EnemyState.inCover:
+                UpdateCover(Time.deltaTime);
                 break;
             case EnemyState.lastLocationWatch:
                 break;
@@ -344,7 +357,17 @@ public class Enemy : MonoBehaviour, IDamageable
         if (CheckArrival(targetPos)) // 추적하다가 '목적지에 도달하면' 경계 상태가 된다.
         {
             startState = true;
-            state = EnemyState.alert;
+
+            if (mission == EnemyMission.search)
+            {
+                state = EnemyState.alert;
+            }
+            else if(mission == EnemyMission.normalBattle)
+            {
+                ani.SetBool("Aiming", true);
+
+                state = EnemyState.inCover;
+            }
         }
     }
 
@@ -422,6 +445,29 @@ public class Enemy : MonoBehaviour, IDamageable
         }
     }
 
+    //엄폐 상태
+    void UpdateCover(float deltaTime)
+    {
+        if(startState)
+        {
+            //엄폐 시작할 때 
+        }
+
+        //일정 시간동안 엄폐 실행
+        if(coverTime>0f)
+        {
+            coverTime -= deltaTime;
+        }
+        else
+        {
+            coverTime = 30f;
+            mission = EnemyMission.patrol;
+            state = EnemyState.round;
+        }
+
+        //엄폐 중 피격 시 공격자 근처로 달려서 이동
+    }
+
     //죽었을 때 실행
     void Dead()
     {
@@ -439,21 +485,16 @@ public class Enemy : MonoBehaviour, IDamageable
     void SetTargetPosition(Vector3 targetPos)
     {
         //만약 설정 위치가 있으며 그 위치와 받아온 위치가 다르면 목적지 재설정
-        if (agent.hasPath && (agent.destination != targetPos))
+        if ((agent.destination - targetPos).sqrMagnitude > 0.01f)
         {
-            isMoving = false;
-        }
-
-        //움직이는 중이 아니라면
-        if (!isMoving)
-        {
+            agent.speed = speed;
             //위치 설정
             agent.SetDestination(targetPos);
             //멈춤 상태 해제
             agent.isStopped = false;
             //이동 애니메이션
             ani.SetFloat("Y", 1f);
-            isMoving = true;
+            ani.SetFloat("Speed", speed);
         }
     }
 
@@ -461,11 +502,28 @@ public class Enemy : MonoBehaviour, IDamageable
     bool CheckArrival(Vector3 pos)
     {
         //만약 설정한 위치에 도달했다면
-        if (!agent.pathPending && agent.hasPath && agent.remainingDistance <= agent.stoppingDistance)
+        if (agent.pathPending)
+            return false;
+
+        //경로 존재, 목적지 도착
+        if (agent.hasPath && (agent.remainingDistance <= agent.stoppingDistance))
         {
             //멈춤 상태 설정
             agent.isStopped = true;
-            isMoving = false;
+            agent.ResetPath();
+
+            ani.SetFloat("Y", 0f);
+
+            return true;
+        }
+
+        //경로 없음
+        if (!agent.hasPath && Vector3.Distance(agent.nextPosition, pos) <= agent.stoppingDistance + 0.05f)
+        {
+            agent.isStopped = true;
+
+            ani.SetFloat("Y", 0f);
+
             return true;
         }
 
@@ -559,12 +617,33 @@ public class Enemy : MonoBehaviour, IDamageable
 
                 startState = true;
 
-                mission = EnemyMission.search;
+                speed = 5f;
+                ani.SetBool("Aiming", false);
+
+                mission = EnemyMission.normalBattle;
                 state = EnemyState.tracking;
             }
             else
             {
                 //근처에 엄폐물이 없다면
+            }
+        }
+        else
+        {
+            if (state == EnemyState.inCover)
+            {
+                //이 방식으로 계산하기@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                //Vector3 GetNearTargetPosition(Transform target)
+                //{
+                //    Vector2 randomCircle = Random.insideUnitCircle * 1f;
+
+                //    Vector3 nearTargetPosition = target.position +
+                //        new Vector3(randomCircle.x, 0f, randomCircle.y);
+
+                //    return nearTargetPosition;
+                //}
+
+                //Vector3 nearTargetPos = damageInfo.attackerPosition
             }
         }
 
