@@ -176,8 +176,9 @@ public class Enemy : MonoBehaviour, IDamageable
             case EnemyMission.watchGuard:
                 break;
             case EnemyMission.normalBattle:
-                if (state == EnemyState.inCover && detectionZone.isTargetDetected)
+                if ((state == EnemyState.inCover || state == EnemyState.tracking) && detectionZone.isTargetDetected)
                 {
+                    ani.SetBool("Aiming", true);
                     state = EnemyState.attack;
                     startState = true;
                 }
@@ -632,18 +633,20 @@ public class Enemy : MonoBehaviour, IDamageable
         {
             if (state == EnemyState.inCover)
             {
-                //이 방식으로 계산하기@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-                //Vector3 GetNearTargetPosition(Transform target)
-                //{
-                //    Vector2 randomCircle = Random.insideUnitCircle * 1f;
+                Vector2 randomCircle = Random.insideUnitCircle * 1f;
 
-                //    Vector3 nearTargetPosition = target.position +
-                //        new Vector3(randomCircle.x, 0f, randomCircle.y);
+                Vector3 nearTargetPos = damageInfo.attackerPosition + 
+                    new Vector3(randomCircle.x, 0f, randomCircle.y);
 
-                //    return nearTargetPosition;
-                //}
+                targetPos = nearTargetPos;
 
-                //Vector3 nearTargetPos = damageInfo.attackerPosition
+                startState = true;
+
+                speed = 5f;
+                ani.SetBool("Aiming", false);
+
+                mission = EnemyMission.normalBattle;
+                state = EnemyState.tracking;
             }
         }
 
