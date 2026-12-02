@@ -6,14 +6,13 @@ public class EnemyDetectionZone : MonoBehaviour
     public Transform eyeTransform;
 
     //타겟을 시야로 발견했을 때 확인
-    public bool isTargetDetected;
+    public bool isTargetDetected { get; private set; }
 
     //발견되었던 타겟이 사라졌는지 확인
-    private bool isTargetLost = true; 
+    private bool isTargetLost = true;
 
     //감지 범위 안에 적이 있는지만 확인
-    [SerializeField]
-    private bool isTargetInDetectZone = false;
+    public bool isTargetInDetectZone { get; private set; }
 
     //타겟의 마지막 위치
     public Vector3 targetLastPos;
@@ -134,4 +133,5 @@ public class EnemyDetectionZone : MonoBehaviour
         }
         return false;
     }
+
 }

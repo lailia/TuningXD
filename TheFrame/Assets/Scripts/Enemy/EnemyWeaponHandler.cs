@@ -24,11 +24,18 @@ public class EnemyWeaponHandler : MonoBehaviour
         }
     }
 
-    public void Init(WeaponInstance weapon)
+    public void Initialize(WeaponInstance weapon,ObjectPoolManager poolManager)
     {
         minAccuracy = weapon.FinalRecoil() * ((100f - weapon.FinalAccuracy()) / 100f);
         maxAccuracy = weapon.FinalRecoil() * 2f;
-        weaponController.SetWeapon(weapon);
+        weaponController.Initialize(weapon, poolManager);
+    }
+
+    //사거리 체크
+    public bool IsTargetInRange(Vector3 targetPos)
+    {
+        float range = Vector3.Distance(targetPos, transform.position);
+        return weaponController.IsTargetInRange(range);
     }
 
     //발사 실행

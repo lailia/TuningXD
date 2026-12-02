@@ -52,6 +52,10 @@ public class Enemy : MonoBehaviour, IDamageable
     //주 무기
     public Weapon weaponData;
 
+    //죽을때 드랍아이템 떨어뜨리기 위한 드랍아이템 매니저
+    [SerializeField]
+    private DropItemManager dropItemManager;
+
     //상태
     [SerializeField]
     private EnemyMission mission;
@@ -88,11 +92,11 @@ public class Enemy : MonoBehaviour, IDamageable
     private float alertTime = 5f;
 
     //엄폐 지속 시간
-    private float coverTime = 30f;
+    private float coverTime;
 
     //순찰 미션 관련----------------------------------------------------
     //순찰 지점
-    public List<Vector3> patrolPoint;
+    public List<Vector3> patrolRoute;
     public int patrolIndex;
     public bool patrolCheck;
 
@@ -114,48 +118,56 @@ public class Enemy : MonoBehaviour, IDamageable
 
     void Start()
     {
-        Init();
-        // mission = 순찰 임무;
+        //Initialize();
     }
 
     //테스트용 임의 설정
-    public void Init()
+    //public void Initialize()
+    //{
+    //    currentHealth = maxHealth;
+
+    //    state = EnemyState.alert;
+
+    //    patrolPoint = new List<Vector3>();
+    //    patrolPoint.Add(new Vector3(0f, 0f, 20f));
+    //    patrolPoint.Add(new Vector3(5f, 0f, 20f));
+
+    //    startState = true;
+
+    //    //적을 순찰지점 마지막 위치로 이동
+    //    transform.position = patrolPoint[patrolPoint.Count - 1];
+
+    //    detectionZone.Init(detectRadius);
+
+    //    WeaponInstance weapon = new WeaponInstance(weaponData);
+    //    weapon.Init();
+
+    //    enemyWeaponHandler.Init(weapon);
+    //}
+
+    //EnemyManager에서 생성할 때 사용하게 상세 설정 가능하게
+    public void Initialize(List<Vector3> patrolRoute,
+        ObjectPoolManager poolManager,
+        DropItemManager dropItemManager)
     {
         currentHealth = maxHealth;
 
         state = EnemyState.alert;
 
-        patrolPoint = new List<Vector3>();
-        patrolPoint.Add(new Vector3(0f, 0f, 20f));
-        patrolPoint.Add(new Vector3(5f, 0f, 20f));
+        this.patrolRoute = patrolRoute;
+
+        patrolIndex = patrolRoute.Count >= 2 ? 1 : 0;
 
         startState = true;
-
-        //적을 순찰지점 마지막 위치로 이동
-        transform.position = patrolPoint[patrolPoint.Count - 1];
 
         detectionZone.Init(detectRadius);
 
         WeaponInstance weapon = new WeaponInstance(weaponData);
-        weapon.Init();
+        weapon.Initialize();
+        enemyWeaponHandler.Initialize(weapon, poolManager);
 
-        enemyWeaponHandler.Init(weapon);
+        this.dropItemManager = dropItemManager;
     }
-
-    //EnemyManager에서 생성할 때 사용하게 상세 설정 가능하게
-    //public void Init(List<Vector3> patrolPoint, float viewDistance, WeaponInstance weapon)
-    //{
-    //    state = EnemyState.round;
-
-    //    this.patrolPoint = patrolPoint;
-
-    //    agent.SetDestination(patrolPoint[patrolIndex]);
-    //    ani.SetFloat("Y", 1f);
-
-    //    detectionZone.Init(viewDistance);
-
-    //    enemyWeaponHandler.Init(weapon);
-    //}
 
     void Update()
     {
@@ -168,8 +180,17 @@ public class Enemy : MonoBehaviour, IDamageable
             case EnemyMission.search:
                 if (detectionZone.isTargetDetected)
                 {
-                    mission = EnemyMission.normalBattle;
-                    state = EnemyState.attack;
+                    if (enemyWeaponHandler.IsTargetInRange(detectionZone.targetTransform.position))
+                    {
+                        mission = EnemyMission.normalBattle;
+                        state = EnemyState.attack;
+                    }
+                    else
+                    {
+                        targetPos = detectionZone.targetTransform.position;
+                        mission = EnemyMission.search;
+                        state = EnemyState.tracking;
+                    }
                     startState = true;
                 }
                 break;
@@ -298,7 +319,7 @@ public class Enemy : MonoBehaviour, IDamageable
         //    startState = false;
         //}
 
-        Vector3 nowPatrolPoint = patrolPoint[patrolIndex];
+        Vector3 nowPatrolPoint = patrolRoute[patrolIndex];
 
         SetTargetPosition(nowPatrolPoint);
 
@@ -306,7 +327,7 @@ public class Enemy : MonoBehaviour, IDamageable
         if (CheckArrival(nowPatrolPoint))
         {
             //패트롤 인덱스 변경
-            if (patrolIndex == patrolPoint.Count - 1)
+            if (patrolIndex == patrolRoute.Count - 1)
                 patrolCheck = true;
             else if (patrolIndex == 0)
                 patrolCheck = false;
@@ -350,7 +371,9 @@ public class Enemy : MonoBehaviour, IDamageable
         if (startState)
         {
             ani.SetBool("Alert", false);
+            ani.SetBool("Aiming", false);
             startState = false;
+            speed = 5f;
         }
 
         SetTargetPosition(targetPos);
@@ -358,6 +381,7 @@ public class Enemy : MonoBehaviour, IDamageable
         if (CheckArrival(targetPos)) // 추적하다가 '목적지에 도달하면' 경계 상태가 된다.
         {
             startState = true;
+            speed = 2f;
 
             if (mission == EnemyMission.search)
             {
@@ -379,12 +403,14 @@ public class Enemy : MonoBehaviour, IDamageable
         {
             ani.SetFloat("Y", 0f);
             ani.SetBool("Alert", false);
+            ani.SetBool("Aiming", true);
             agent.isStopped = true;
             startState = false;
         }
 
         //만약 타겟 감지가 실패하면
-        if (!detectionZone.isTargetDetected)
+        if (!detectionZone.isTargetDetected ||
+            !enemyWeaponHandler.IsTargetInRange(detectionZone.targetTransform.position))
         {
             targetPos = detectionZone.targetLastPos;
             startState = true;
@@ -455,13 +481,13 @@ public class Enemy : MonoBehaviour, IDamageable
         }
 
         //일정 시간동안 엄폐 실행
-        if(coverTime>0f)
+        if (coverTime < 10f)
         {
-            coverTime -= deltaTime;
+            coverTime += deltaTime;
         }
         else
         {
-            coverTime = 30f;
+            coverTime = 0f;
             mission = EnemyMission.patrol;
             state = EnemyState.round;
         }
@@ -607,26 +633,37 @@ public class Enemy : MonoBehaviour, IDamageable
                 coverPoint = null;
             }
 
-            //적이 감지되지 않았다면 공격을 막아줄 엄폐물로 이동
-            coverPoint = enemyCoverAI.FindCover(
-                detectRadius,
-                damageInfo.attackerPosition);
-
-            if(coverPoint!=null)
+            if (detectionZone.isTargetInDetectZone)
             {
-                targetPos = coverPoint.CoverPosition;
+                mission = EnemyMission.search;
+                state = EnemyState.watch;
+
+                targetPos = detectionZone.targetTransform.position;
 
                 startState = true;
-
-                speed = 5f;
-                ani.SetBool("Aiming", false);
-
-                mission = EnemyMission.normalBattle;
-                state = EnemyState.tracking;
             }
             else
             {
-                //근처에 엄폐물이 없다면
+                //적이 감지되지 않았다면 공격을 막아줄 엄폐물로 이동
+                coverPoint = enemyCoverAI.FindCover(
+                    detectRadius,
+                    damageInfo.attackerPosition);
+
+                if (coverPoint != null)
+                {
+                    targetPos = coverPoint.CoverPosition;
+
+                    startState = true;
+
+                    ani.SetBool("Aiming", false);
+
+                    mission = EnemyMission.normalBattle;
+                    state = EnemyState.tracking;
+                }
+                else
+                {
+                    //근처에 엄폐물이 없다면
+                }
             }
         }
         else
@@ -642,7 +679,6 @@ public class Enemy : MonoBehaviour, IDamageable
 
                 startState = true;
 
-                speed = 5f;
                 ani.SetBool("Aiming", false);
 
                 mission = EnemyMission.normalBattle;

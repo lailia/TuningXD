@@ -61,7 +61,7 @@ public class WeaponInstance : ItemInstance
 
     public Weapon weapon => (Weapon)Data;
 
-    public void Init()
+    public void Initialize()
     {
         //½ºÅÈ ·£´ı ¹èÀ² ¼³Á¤
         DamageMultiplier = Random.Range(0.8f, 1.2f);

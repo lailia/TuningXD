@@ -28,6 +28,13 @@ public class WeaponController : MonoBehaviour
     //총구 화염
     public ParticleSystem muzzleFlash;
 
+    //생성 시 실행
+    public void Initialize(WeaponInstance weapon,ObjectPoolManager poolManager)
+    {
+        SetWeapon(weapon);
+        this.poolManager = poolManager;
+    }
+
     private void Update()
     {
         //총의 발사 쿨타임
@@ -42,6 +49,12 @@ public class WeaponController : MonoBehaviour
     public void SetWeapon(WeaponInstance weapon)
     {
         this.weapon = weapon;
+    }
+
+    //사거리 체크
+    public bool IsTargetInRange(float range)
+    {
+        return weapon.FinalRange() > range;
     }
 
     //발사

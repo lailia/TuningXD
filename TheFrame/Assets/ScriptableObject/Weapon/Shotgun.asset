@@ -23,6 +23,6 @@ MonoBehaviour:
   Accuracy: 30
   Ammo: 8
   Pellet: 8
-  Range: 15
+  Range: 10
   ReloadTime: 1
   Noise: 3
