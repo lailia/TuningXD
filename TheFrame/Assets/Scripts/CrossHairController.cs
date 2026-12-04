@@ -17,6 +17,7 @@ public class CrossHairController : MonoBehaviour
     {
         minSpread = weapon.FinalRecoil() * ((100f - weapon.FinalAccuracy()) / 100f);
         maxSpread = weapon.FinalRecoil() * 2f;
+
         spreadSpeed = minSpread / 2f;
         spreadRecover = 5f;
     }

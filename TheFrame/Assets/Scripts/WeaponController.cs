@@ -78,21 +78,17 @@ public class WeaponController : MonoBehaviour
 
         //총구에서 바라본 거리
         float dis = weapon.FinalRange();
-        //여기 거리가 문제인거 같음//////////////////////////////////////////////////////
+        //거리별로 총알 데미지 변경
 
         //총구부터 시작하는 레이
         Ray ray = new Ray(ShootTransform.position, fireDir);
 
         //Physics.DefaultRaycastLayers : 무시할 레이캐스트 레이어를 제외한 모든 레이어 검사
         //QueryTriggerInteraction.Ignore : 트리거 콜라이더는 무시
-        if (Physics.Raycast(ray, out hit, dis, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
             targetPoint = hit.point;
             hitNormal = hit.normal;
-        }
-        else
-        {
-            targetPoint = ray.origin + ray.direction * dis;
         }
 
         //피격 오브젝트 정보에 따라 피격 이펙트 변경

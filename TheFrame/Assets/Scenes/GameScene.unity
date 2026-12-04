@@ -10249,8 +10249,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1062270581}
   m_Layer: 0
-  m_Name: "\u2606\u2606\u2606\uC801\uC758 \uC2DC\uC57C\uAC00 \uC0AC\uAC70\uB9AC\uBCF4\uB2E4
-    \uB113\uC744 \uB54C"
+  m_Name: "\u2606\u2606\u2606\uCD1D\uAE30 \uD654\uC5FC \uC774\uD399\uD2B8 \uCD94\uAC00"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15398,6 +15397,9 @@ MonoBehaviour:
   reloadText: {fileID: 1225091942}
   cinemachineCamera: {fileID: 474968529}
   pivot: {fileID: 1937308627}
+  recoilPer: 1
+  per1: 5
+  per2: 2
 --- !u!1 &1851370868
 GameObject:
   m_ObjectHideFlags: 0

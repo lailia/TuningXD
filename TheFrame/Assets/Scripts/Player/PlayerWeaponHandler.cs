@@ -41,8 +41,12 @@ public class PlayerWeaponHandler : MonoBehaviour
 
         //레이를 쏠 시작점 구하기
         Vector2 center = new Vector2(Screen.width, Screen.height) * 0.5f;
-        Vector2 spreadOffset = Random.insideUnitCircle * current;
+
+        // 261204 기존 코드
+        Vector2 spreadOffset = Random.insideUnitCircle * (current * 0.5f);
         Vector2 screenPos = center + spreadOffset;
+
+        //Vector2 screenPos = center;
 
         Ray ray = Camera.main.ScreenPointToRay(screenPos);
 

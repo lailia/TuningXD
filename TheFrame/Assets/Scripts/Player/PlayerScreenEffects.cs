@@ -17,6 +17,11 @@ public class PlayerScreenEffects : MonoBehaviour
     [Header("Recoil")]
     public Transform pivot;                         //총기 반동용 타겟
 
+    //반동 수치(%)
+    public float recoilPer;
+    public float per1;
+    public float per2;
+
     private Vector2 currentPos;                 //반동용 포지션
     private Vector2 targetPos;                  //반동용 포지션
 
@@ -40,15 +45,15 @@ public class PlayerScreenEffects : MonoBehaviour
     public void FireRecoil()
     {
         //필수
-        targetPos += new Vector2(Random.Range(-halfRecoil, halfRecoil), recoil);
+        targetPos += new Vector2(Random.Range(-halfRecoil, halfRecoil), recoil) * recoilPer;
     }
 
     //반동 제어
     public void RecoilPivot()
     {
         //필수
-        targetPos = Vector2.Lerp(targetPos, Vector2.zero, 5f * Time.deltaTime);
-        currentPos = Vector2.Lerp(currentPos, targetPos, 10f * Time.deltaTime);
+        targetPos = Vector2.Lerp(targetPos, Vector2.zero, per1 * Time.deltaTime);
+        currentPos = Vector2.Lerp(currentPos, targetPos, per2 * Time.deltaTime);
 
         // Pivot 위치 이동
         pivot.localPosition = new Vector3(-currentPos.x, currentPos.y, 0f);
