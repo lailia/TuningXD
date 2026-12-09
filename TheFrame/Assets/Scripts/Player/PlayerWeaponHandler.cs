@@ -14,7 +14,7 @@ public class PlayerWeaponHandler : MonoBehaviour
     public CrossHairController crossHairController;
 
     //발사 실행
-    public bool IsFire()
+    public bool IsFire(bool isMoving, bool isAiming)
     {
         if (weaponController.TryFire())
         {
@@ -22,7 +22,10 @@ public class PlayerWeaponHandler : MonoBehaviour
             playerScreenEffects.FireRecoil();
 
             //발사 기능
-            Shoot(crossHairController.SpreadCalculator(), weaponController.weapon.FinalRange());
+            //20261207 시존 코드
+            //Shoot(crossHairController.SpreadCalculator(), weaponController.weapon.FinalRange());
+            crossHairController.SpreadCalculator();
+            Shoot(weaponController.weapon.FinalRange(), isMoving, isAiming);
 
             //현재 남은 탄약 텍스트
             playerScreenEffects.UpdateAmmoText(weaponController.weapon.CurrentAmmo);
@@ -33,22 +36,71 @@ public class PlayerWeaponHandler : MonoBehaviour
         return false;
     }
 
-    void Shoot(float current, float shootRange)
+    //사격
+    //20261207 기존 코드
+    //void Shoot(float current, float shootRange)
+    //{
+    //    RaycastHit hit;
+
+    //    Vector3 targetPoint;
+
+    //    //레이를 쏠 시작점 구하기
+    //    Vector2 center = new Vector2(Screen.width, Screen.height) * 0.5f;
+
+    //    // 261204 기존 코드
+    //    Vector2 spreadOffset = Random.insideUnitCircle * (current*spread);
+    //    Vector2 screenPos = center + spreadOffset;
+
+    //    //Vector2 screenPos = center;
+
+    //    Ray ray = Camera.main.ScreenPointToRay(screenPos);
+
+    //    if (Physics.Raycast(ray, out hit, shootRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+    //    {
+    //        targetPoint = hit.point;
+    //    }
+    //    else
+    //    {
+    //        targetPoint = ray.origin + ray.direction * shootRange;
+    //    }
+
+    //    //공격자 포지션
+    //    Vector3 attackerPos = GetComponentInParent<Transform>().position;
+
+    //    weaponController.Shoot(targetPoint, attackerPos);
+    //}
+
+    //사격
+    void Shoot(float shootRange,bool isMoving, bool isAiming)
     {
         RaycastHit hit;
 
         Vector3 targetPoint;
 
+        Transform camTransform = Camera.main.transform;
+
+        //카메라 정면 최대 사거리 지점
+        Vector3 centerPoint = camTransform.position + (camTransform.forward * shootRange);
+
+        float moveSpreadIncrease = isMoving ? 1.3f : 1f;
+        float aimSpreadReduction = isAiming ? 0.7f : 1f;
+
+        //랜덤 원형 범위
+        Vector2 randomCircle = (Random.insideUnitCircle *
+            (moveSpreadIncrease - (weaponController.weapon.FinalAccuracy() / 100f))) * aimSpreadReduction;
+
+        //탄퍼짐 범위
+        Vector3 spreadOffset = camTransform.right * randomCircle.x +
+            camTransform.up * randomCircle.y;
+
+        //최종 위치
+        Vector3 finalPoint = centerPoint + spreadOffset;
+
+        //방향
+        Vector3 direction = (finalPoint - camTransform.position).normalized;
+
         //레이를 쏠 시작점 구하기
-        Vector2 center = new Vector2(Screen.width, Screen.height) * 0.5f;
-
-        // 261204 기존 코드
-        Vector2 spreadOffset = Random.insideUnitCircle * (current * 0.5f);
-        Vector2 screenPos = center + spreadOffset;
-
-        //Vector2 screenPos = center;
-
-        Ray ray = Camera.main.ScreenPointToRay(screenPos);
+        Ray ray = new Ray(camTransform.position, direction);
 
         if (Physics.Raycast(ray, out hit, shootRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
@@ -56,14 +108,28 @@ public class PlayerWeaponHandler : MonoBehaviour
         }
         else
         {
-            targetPoint = ray.origin + ray.direction * shootRange;
+            //Ray.GetPoint(float range)     레이의 시작점에서 레이 방향으로 range만큼의 위치 반환
+            targetPoint = ray.GetPoint(shootRange);
         }
 
         //공격자 포지션
-        Vector3 attackerPos = GetComponentInParent<Transform>().position;
+        Vector3 attackerPos = transform.position;
 
         weaponController.Shoot(targetPoint, attackerPos);
     }
+
+    //탄퍼짐///////////////////////////////////////////////////////////////////////////////
+    //Vector3 CalculateSpread(Vector3 targetPos,float distance, float spreadAngle)
+    //{
+    //    float angleRad = spreadAngle * Mathf.Rad2Deg;
+
+    //    //거리별 탄퍼짐
+    //    float radius = distance * Mathf.Tan(angleRad);
+
+    //    Vector2 randomOffset = Random.insideUnitCircle * radius;
+
+
+    //}
 
     //재장전 시작
     public bool TryReload()

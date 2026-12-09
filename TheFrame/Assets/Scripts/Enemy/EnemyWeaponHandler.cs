@@ -69,7 +69,7 @@ public class EnemyWeaponHandler : MonoBehaviour
     void Shoot(Vector3 targetPos)
     { 
         //공격자 포지션
-        Vector3 attackerPos = GetComponentInParent<Transform>().position;
+        Vector3 attackerPos = transform.position;
 
         //적의 명중률
         Vector2 circle = Random.insideUnitCircle * currentAccuracy;

@@ -58,7 +58,7 @@ public class WeaponController : MonoBehaviour
     }
 
     //발사
-    public void Shoot(Vector3 targetPoint,Vector3 attackerPos)
+    public void Shoot(Vector3 targetPoint, Vector3 attackerPos)
     {
         muzzleFlash.Play();
 

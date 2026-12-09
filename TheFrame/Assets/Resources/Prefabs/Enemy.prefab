@@ -1574,8 +1574,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDetectionZone
   eyeTransform: {fileID: 3780298367841231055}
-  isTargetDetected: 0
-  isTargetInDetectZone: 0
   targetLastPos: {x: 0, y: 0, z: 0}
   targetTransform: {fileID: 0}
   targetHeadTransform: {fileID: 0}
@@ -1698,7 +1696,7 @@ MonoBehaviour:
   agent: {fileID: 6142360735298790241}
   ani: {fileID: 7626255415508313862}
   detectionZone: {fileID: 2532516758083002031}
-  detectRadius: 40
+  detectRadius: 30
   enemyWeaponHandler: {fileID: 7808882459005336496}
   enemyCoverAI: {fileID: 3025992332326910292}
   coverPoint: {fileID: 0}

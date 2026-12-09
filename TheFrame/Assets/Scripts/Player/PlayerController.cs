@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 
 //플레이어 오브젝트 관리, 입력 감지
@@ -11,6 +13,8 @@ public class PlayerController : MonoBehaviour
 
     //플레이어 클래스
     public Player player;
+
+    public List<Vector3> targetPoint = new List<Vector3>();
 
     //이동 입력
     public void OnMove(InputAction.CallbackContext context)
@@ -63,6 +67,32 @@ public class PlayerController : MonoBehaviour
         if (context.performed)
         {
             player.Reload();
+        }
+    }
+
+    //텔레포트
+    public void OnTeleport(InputAction.CallbackContext context)
+    {
+        KeyControl keyControl = context.control as KeyControl;
+
+        Debug.Log("텔레포트");
+        switch(keyControl.keyCode)
+        {
+            case Key.Digit1:
+                transform.position = targetPoint[1];
+                break;
+            case Key.Digit2:
+                transform.position = targetPoint[2];
+                break;
+            case Key.Digit3:
+                transform.position = targetPoint[3];
+                break;
+            case Key.Digit4:
+                transform.position = targetPoint[4];
+                break;
+            case Key.Digit5:
+                transform.position = targetPoint[0];
+                break;
         }
     }
 }

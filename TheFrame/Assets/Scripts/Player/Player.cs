@@ -65,7 +65,7 @@ public class Player : MonoBehaviour, IDamageable
 
         if(isAttacking)
         {
-            WeaponFire();
+            WeaponFire(isMoving, isAiming);
         }
 
         playerWeaponHandler.UpdateCrossHair(isMoving, isAiming);
@@ -113,7 +113,7 @@ public class Player : MonoBehaviour, IDamageable
         else
             moveInput.y = 0;
 
-        if (moveInput == Vector3.zero)
+        if (dir == Vector2.zero)
         {
             isMoving = false;
         }
@@ -146,10 +146,12 @@ public class Player : MonoBehaviour, IDamageable
         if (weapon!=null)
         {
             playerWeaponHandler.SetWeapon(weapon);
+            lookDistance = weapon.FinalRange();
         }
         else
         {
             playerWeaponHandler.SetWeapon(weapon);
+            lookDistance = 20f;
         }
     }
 
@@ -199,9 +201,9 @@ public class Player : MonoBehaviour, IDamageable
     }
 
     //사격 실행
-    void WeaponFire()
+    void WeaponFire(bool isMoving, bool isAiming)
     {
-        if (playerWeaponHandler.IsFire())
+        if (playerWeaponHandler.IsFire(isMoving,isAiming))
         {
             playerAni.SetTrigger("Shoot");
         }

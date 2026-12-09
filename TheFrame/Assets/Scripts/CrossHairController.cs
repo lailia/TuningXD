@@ -12,28 +12,30 @@ public class CrossHairController : MonoBehaviour
     private float move;                 //움직일 때 벌어질 거리
     private float add;                  //조준 중 감소할 거리
 
+    public float spread;
+
     //무기 교체 시 수치 세팅 메서드
     public void SetSpread(WeaponInstance weapon)
     {
-        minSpread = weapon.FinalRecoil() * ((100f - weapon.FinalAccuracy()) / 100f);
-        maxSpread = weapon.FinalRecoil() * 2f;
+        minSpread = weapon.FinalRecoil();
+        maxSpread = weapon.FinalRecoil() * 3f;
 
-        spreadSpeed = minSpread / 2f;
-        spreadRecover = 5f;
+        spreadSpeed = minSpread / 3f;
+        spreadRecover = spreadSpeed / 2f;
     }
 
     //실시간 조준점 변경 메서드
     public void UpdateSpread(bool isMove, bool isAim)
     {
         //움직일 때 
-        move = isMove ? 20f : 0f;
+        move = isMove ? 1.3f : 1f;
         //조준할 때
-        add = isAim ? -10f : 0f;
+        add = isAim ? 0.8f : 1f;
 
         //발사를 안할 때 조준점 줄어드는 코드
-        currentSpread = 
-            Mathf.Lerp(currentSpread, (minSpread + move + add), spreadRecover * Time.deltaTime);
-        
+        currentSpread =
+            Mathf.Lerp(currentSpread, (minSpread * move * add) * spread, spreadRecover * Time.deltaTime);
+
         //currentSpread에 따라 조준점 변경하는 코드
         crossHairs[0].anchoredPosition = new Vector3(0f, currentSpread, 0f);
         crossHairs[1].anchoredPosition = new Vector3(0f, -currentSpread, 0f);
@@ -42,13 +44,11 @@ public class CrossHairController : MonoBehaviour
     }
 
     //발사 시 조준점 벌어지는 메서드
-    public float SpreadCalculator()
+    public void SpreadCalculator()
     {
-        float current = currentSpread;
-
         currentSpread += spreadSpeed;
-        currentSpread = Mathf.Clamp(currentSpread, (minSpread + move + add), (maxSpread + move + add));
-
-        return current;
+        currentSpread = Mathf.Clamp(currentSpread,
+            (minSpread * move * add) * spread,
+            (maxSpread * move * add) * spread);
     }
 }

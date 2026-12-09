@@ -17,10 +17,10 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: a70319282b4eed54c8b28a64308a6f7d, type: 3}
   itemType: 1
   weaponType: 0
-  Damage: 9999
+  Damage: 20
   Rpm: 600
   Recoil: 40
-  Accuracy: 60
+  Accuracy: 85
   Ammo: 30
   Pellet: 1
   Range: 25
