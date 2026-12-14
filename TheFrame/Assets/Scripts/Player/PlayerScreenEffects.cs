@@ -12,7 +12,12 @@ public class PlayerScreenEffects : MonoBehaviour
     public TextMeshProUGUI reloadText;
 
     //카메라
-    public CinemachineCamera cinemachineCamera;
+    public CinemachineCamera thirdLookCamera;
+    public CinemachineCamera firstLookCamera;
+
+    //카메라 회전값
+    public CinemachinePanTilt firstPanTilt;
+    public Transform rotationReference;
 
     [Header("Recoil")]
     public Transform pivot;                         //총기 반동용 타겟
@@ -38,7 +43,6 @@ public class PlayerScreenEffects : MonoBehaviour
     private void Update()
     {
         RecoilPivot();
-        ChangeFov();
     }
 
     //발사 할 때 반동
@@ -89,18 +93,56 @@ public class PlayerScreenEffects : MonoBehaviour
         reloadText.gameObject.SetActive(false);
     }
 
-    //화면 줌 인, 줌 아웃
-    void ChangeFov()
-    {
-        //필수
-        cinemachineCamera.Lens.FieldOfView =
-            Mathf.Lerp(cinemachineCamera.Lens.FieldOfView, currentFov, Time.deltaTime * aimSpeed);
-    }
-
     //조준 했는지 체크
     public void CheckAim(bool isAiming)
     {
-        //필수
-        currentFov = isAiming ? minFov : maxFov;
+        if (isAiming)
+            FirstLookCameraRotation();
+
+        //카메라 변경
+        thirdLookCamera.Priority.Value = isAiming ? 0 : 10;
+        firstLookCamera.Priority.Value = isAiming ? 10 : 0;
+    }
+
+    //3인칭에서 1인칭으로 변경할 때 카메라 회전값
+    //이전 코드
+    //void FirstLookCameraRotation()
+    //{
+    //    Quaternion cameraRotation = Camera.main.transform.rotation;
+
+    //    Quaternion localRotation = Quaternion.Inverse(rotationReference.rotation) * cameraRotation;
+
+    //    Vector3 angles = localRotation.eulerAngles;
+
+    //    float pitch = angles.x > 180f ?
+    //        angles.x - 360f : angles.x;
+
+    //    float pan = angles.y > 180f ?
+    //        angles.y - 360f : angles.y;
+
+    //    Debug.Log($"pitch : {pitch}");
+    //    Debug.Log($"pan : {pan}");
+
+    //    firstPanTilt.PanAxis.Value = angles.y;
+    //    firstPanTilt.TiltAxis.Value = Mathf.Clamp(pitch, -70f, 70f);
+    //}
+
+    void FirstLookCameraRotation()
+    {
+        Quaternion cameraRotation = Camera.main.transform.rotation;
+
+        Vector3 angles = cameraRotation.eulerAngles;
+
+        float pitch = angles.x > 180f ?
+            angles.x - 360f : angles.x;
+
+        float pan = angles.y > 180f ?
+            angles.y - 360f : angles.y;
+
+        Debug.Log($"pitch : {pitch}");
+        Debug.Log($"pan : {pan}");
+
+        firstPanTilt.PanAxis.Value = angles.y;
+        firstPanTilt.TiltAxis.Value = Mathf.Clamp(pitch, -70f, 70f);
     }
 }

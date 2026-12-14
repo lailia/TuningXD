@@ -31,7 +31,7 @@ public class Player : MonoBehaviour, IDamageable
 
     public PlayerWeaponHandler playerWeaponHandler;
     //캐릭터 컨트롤러 컴포넌트
-    public CharacterController caracterController;
+    public CharacterController characterController;
 
     //상체 트랜스폼
     public Transform spine;
@@ -108,7 +108,7 @@ public class Player : MonoBehaviour, IDamageable
 
         moveInput = transform.forward * dir.y + transform.right * dir.x + transform.up * moveInput.y;
 
-        if (caracterController.isGrounded == false)
+        if (characterController.isGrounded == false)
             moveInput.y -= gravity * Time.deltaTime;
         else
             moveInput.y = 0;
@@ -124,7 +124,7 @@ public class Player : MonoBehaviour, IDamageable
 
         MoveAnimation();
 
-        caracterController.Move(moveInput * (currentSpeed) * Time.deltaTime);
+        characterController.Move(moveInput * (currentSpeed) * Time.deltaTime);
     }
 
     //플레이어가 바라보는 방향으로 회전
@@ -138,6 +138,14 @@ public class Player : MonoBehaviour, IDamageable
 
         //spine.up = new Vector3(dir.z, dir.y, dir.x);
         //spine.LookAt(dir);
+    }
+
+    //플레이어 텔레포트
+    public void Teleport(Vector3 point)
+    {
+        characterController.enabled = false;
+        transform.position = point;
+        characterController.enabled = true;
     }
 
     //장착 무기 변경
@@ -188,6 +196,7 @@ public class Player : MonoBehaviour, IDamageable
     //조준 입력이 들어왔는지
     public void SetAiming(bool isAiming)
     {
+        playerWeaponHandler.CheckAim(isAiming);
         this.isAiming = isAiming;
     }
 

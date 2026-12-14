@@ -74,25 +74,27 @@ public class PlayerController : MonoBehaviour
     public void OnTeleport(InputAction.CallbackContext context)
     {
         KeyControl keyControl = context.control as KeyControl;
+        Vector3 point = new Vector3();
 
-        Debug.Log("텔레포트");
         switch(keyControl.keyCode)
         {
             case Key.Digit1:
-                transform.position = targetPoint[1];
+                point = targetPoint[1];
                 break;
             case Key.Digit2:
-                transform.position = targetPoint[2];
+                point = targetPoint[2];
                 break;
             case Key.Digit3:
-                transform.position = targetPoint[3];
+                point = targetPoint[3];
                 break;
             case Key.Digit4:
-                transform.position = targetPoint[4];
+                point = targetPoint[4];
                 break;
             case Key.Digit5:
-                transform.position = targetPoint[0];
+                point = targetPoint[0];
                 break;
         }
+
+        player.Teleport(point);
     }
 }

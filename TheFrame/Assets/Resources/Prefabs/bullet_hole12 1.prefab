@@ -4763,7 +4763,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7830c10fc1883f24a8b6c92f45a35f34, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  destroyTime: 8
+  destroyTime: 15
   particle: {fileID: 5273907147461935542}
 --- !u!1 &3074578110853779822
 GameObject:

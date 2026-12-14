@@ -19,7 +19,7 @@ public class PlayerWeaponHandler : MonoBehaviour
         if (weaponController.TryFire())
         {
             //플레이어 전용 화면 반동
-            playerScreenEffects.FireRecoil();
+            //playerScreenEffects.FireRecoil();
 
             //발사 기능
             //20261207 시존 코드
@@ -71,7 +71,8 @@ public class PlayerWeaponHandler : MonoBehaviour
     //}
 
     //사격
-    void Shoot(float shootRange,bool isMoving, bool isAiming)
+    //수정 후
+    void Shoot(float shootRange, bool isMoving, bool isAiming)
     {
         RaycastHit hit;
 
@@ -118,19 +119,6 @@ public class PlayerWeaponHandler : MonoBehaviour
         weaponController.Shoot(targetPoint, attackerPos);
     }
 
-    //탄퍼짐///////////////////////////////////////////////////////////////////////////////
-    //Vector3 CalculateSpread(Vector3 targetPos,float distance, float spreadAngle)
-    //{
-    //    float angleRad = spreadAngle * Mathf.Rad2Deg;
-
-    //    //거리별 탄퍼짐
-    //    float radius = distance * Mathf.Tan(angleRad);
-
-    //    Vector2 randomOffset = Random.insideUnitCircle * radius;
-
-
-    //}
-
     //재장전 시작
     public bool TryReload()
     {
@@ -162,9 +150,15 @@ public class PlayerWeaponHandler : MonoBehaviour
         playerScreenEffects.UpdateAmmoText(weapon.CurrentAmmo);
     }
 
+    //조준점 확인
     public void UpdateCrossHair(bool isMove, bool isAimInput)
     {
         crossHairController.UpdateSpread(isMove, isAimInput);
+    }
+
+    //조준 시 한번만 실행
+    public void CheckAim(bool isAimInput)
+    {
         playerScreenEffects.CheckAim(isAimInput);
     }
 }
