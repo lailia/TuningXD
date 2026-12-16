@@ -15,6 +15,21 @@ public class PlayerScreenEffects : MonoBehaviour
     public CinemachineCamera thirdLookCamera;
     public CinemachineCamera firstLookCamera;
 
+    //1인칭 조준경
+    public GameObject scopeOverlay;
+    //조준경 투명 적용시킬 원형 마스크
+    public RectTransform scopeMask;
+    //조준경 이미지
+    public RectTransform scopeImage;
+
+    //스코프 크기
+    private float scopeMinScale = 0.1f;
+    private float scopeMaxScale = 1f;
+    private float currentScopeScale = 1f;
+
+    //스코프 크기 변경 속도
+    private float scopeSpeed = 4f;
+
     //카메라 회전값
     public CinemachinePanTilt firstPanTilt;
     public Transform rotationReference;
@@ -43,6 +58,7 @@ public class PlayerScreenEffects : MonoBehaviour
     private void Update()
     {
         RecoilPivot();
+        ScopeUpdate(Time.deltaTime);
     }
 
     //발사 할 때 반동
@@ -97,7 +113,14 @@ public class PlayerScreenEffects : MonoBehaviour
     public void CheckAim(bool isAiming)
     {
         if (isAiming)
+        {
             FirstLookCameraRotation();
+            ScopeOn();
+        }
+        else
+        {
+            ScopeOff();
+        }
 
         //카메라 변경
         thirdLookCamera.Priority.Value = isAiming ? 0 : 10;
@@ -139,10 +162,45 @@ public class PlayerScreenEffects : MonoBehaviour
         float pan = angles.y > 180f ?
             angles.y - 360f : angles.y;
 
-        Debug.Log($"pitch : {pitch}");
-        Debug.Log($"pan : {pan}");
-
-        firstPanTilt.PanAxis.Value = angles.y;
+        //firstPanTilt.PanAxis.Value = angles.y;
+        firstPanTilt.PanAxis.Value = pan;
         firstPanTilt.TiltAxis.Value = Mathf.Clamp(pitch, -70f, 70f);
+    }
+
+    //조준경 활성화
+    void ScopeOn()
+    {
+        if (!scopeOverlay.activeSelf)
+            scopeOverlay.SetActive(true);
+
+        currentScopeScale = scopeMinScale;
+
+        scopeMask.localScale = new Vector3(currentScopeScale, currentScopeScale, 1f);
+        scopeImage.localScale = new Vector3(currentScopeScale, currentScopeScale, 1f);
+    }
+
+    //조준경 크기 작았다가 커짐
+    void ScopeUpdate(float deltaTime)
+    {
+        if (currentScopeScale >= scopeMaxScale)
+        {
+            currentScopeScale = scopeMaxScale;
+
+            return;
+        }
+
+        currentScopeScale += scopeSpeed * deltaTime;
+
+        currentScopeScale = Mathf.Clamp(currentScopeScale, scopeMinScale, scopeMaxScale);
+
+        scopeMask.localScale = new Vector3(currentScopeScale, currentScopeScale, 1f);
+        scopeImage.localScale = new Vector3(currentScopeScale, currentScopeScale, 1f);
+    }
+
+    //스코프 비활성화
+    void ScopeOff()
+    {
+        if (scopeOverlay.activeSelf)
+            scopeOverlay.SetActive(false);
     }
 }

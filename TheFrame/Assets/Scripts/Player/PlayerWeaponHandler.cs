@@ -19,7 +19,7 @@ public class PlayerWeaponHandler : MonoBehaviour
         if (weaponController.TryFire())
         {
             //플레이어 전용 화면 반동
-            //playerScreenEffects.FireRecoil();
+            playerScreenEffects.FireRecoil();
 
             //발사 기능
             //20261207 시존 코드
