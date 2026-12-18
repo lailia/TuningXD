@@ -55,7 +55,7 @@ public class PlayerController : MonoBehaviour
         {
             player.SetAiming(true);
         }
-        else
+        else if(context.canceled)
         {
             player.SetAiming(false);
         }

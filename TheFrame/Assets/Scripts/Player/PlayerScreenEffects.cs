@@ -32,6 +32,7 @@ public class PlayerScreenEffects : MonoBehaviour
 
     //카메라 회전값
     public CinemachinePanTilt firstPanTilt;
+    public CinemachineOrbitalFollow thirdOrbitalFollow;
     public Transform rotationReference;
 
     [Header("Recoil")]
@@ -112,14 +113,16 @@ public class PlayerScreenEffects : MonoBehaviour
     //조준 했는지 체크
     public void CheckAim(bool isAiming)
     {
+        Debug.Log(isAiming);
         if (isAiming)
         {
-            FirstLookCameraRotation();
-            ScopeOn();
+                //FirstLookCameraRotation();
+            //    ScopeOn();
         }
         else
         {
-            ScopeOff();
+            //ThirdLookCameraRotation();
+            //ScopeOff();
         }
 
         //카메라 변경
@@ -150,6 +153,7 @@ public class PlayerScreenEffects : MonoBehaviour
     //    firstPanTilt.TiltAxis.Value = Mathf.Clamp(pitch, -70f, 70f);
     //}
 
+    //3인칭에서 1인칭으로 바뀔 때 바라보는 방향 설정
     void FirstLookCameraRotation()
     {
         Quaternion cameraRotation = Camera.main.transform.rotation;
@@ -165,6 +169,22 @@ public class PlayerScreenEffects : MonoBehaviour
         //firstPanTilt.PanAxis.Value = angles.y;
         firstPanTilt.PanAxis.Value = pan;
         firstPanTilt.TiltAxis.Value = Mathf.Clamp(pitch, -70f, 70f);
+    }
+
+    void ThirdLookCameraRotation()
+    {
+        Vector3 lookDirection = firstLookCamera.transform.forward;
+
+        Vector3 euler = Quaternion.LookRotation(lookDirection).eulerAngles;
+
+        //float horizontalAngle = euler.y;
+        float verticalAngle = euler.x;
+
+        //thirdOrbitalFollow.HorizontalAxis.Value = horizontalAngle;
+        thirdOrbitalFollow.VerticalAxis.Value = verticalAngle;
+        // 1인칭 카메라의 Rotation을 3인칭 카메라 rotation에 그대로 적용
+        // 공통된 위치를 정할 필요가 있어 보임.
+        // 
     }
 
     //조준경 활성화

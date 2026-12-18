@@ -3471,7 +3471,7 @@ MonoBehaviour:
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
-    FieldOfView: 10
+    FieldOfView: 60
     OrthographicSize: 5
     NearClipPlane: 0.3
     FarClipPlane: 1000
@@ -3498,7 +3498,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 419127219}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 29.949196, y: 2.4558852, z: 0.5429785}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -3558,7 +3558,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62d54399b04b4fa48a73e121d4937dd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachinePanTilt
-  ReferenceFrame: 1
+  ReferenceFrame: 0
   RecenterTarget: 0
   PanAxis:
     Value: 0
@@ -6508,13 +6508,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 474968524}
   serializedVersion: 2
-  m_LocalRotation: {x: 1.6000016e-15, y: 0.06949199, z: 5.917412e-17, w: 0.99758255}
-  m_LocalPosition: {x: 30, y: 2.5, z: -2.5}
+  m_LocalRotation: {x: -0.0000000054606306, y: 0.08651463, z: 4.742024e-10, w: 0.9962506}
+  m_LocalPosition: {x: 30, y: 2.5, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -0.03, y: 7.97, z: 0}
 --- !u!114 &474968531
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6580,7 +6580,7 @@ MonoBehaviour:
       Radius: 1
       Height: 3.5
     Center:
-      Radius: 2.5
+      Radius: 2
       Height: 2
     Bottom:
       Radius: 1.5
@@ -11459,7 +11459,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1110508183
 RectTransform:
   m_ObjectHideFlags: 0
@@ -16713,6 +16713,7 @@ MonoBehaviour:
   scopeMask: {fileID: 1404660306}
   scopeImage: {fileID: 1385699450}
   firstPanTilt: {fileID: 419127225}
+  thirdOrbitalFollow: {fileID: 474968532}
   rotationReference: {fileID: 1026928993}
   pivot: {fileID: 1937308627}
   recoilPer: 1
@@ -18257,13 +18258,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1987051005}
   serializedVersion: 2
-  m_LocalRotation: {x: 1.5881731e-15, y: 0.069492005, z: -1.1063276e-16, w: 0.99758255}
-  m_LocalPosition: {x: 30, y: 2.5, z: -2.5}
+  m_LocalRotation: {x: -0.000000005460631, y: 0.08651464, z: 4.742025e-10, w: 0.99625057}
+  m_LocalPosition: {x: 30, y: 2.5, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 8.05, z: 0}
 --- !u!114 &1987051009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18288,7 +18289,7 @@ MonoBehaviour:
     DefaultMode: 2
   DefaultBlend:
     Style: 1
-    Time: 0.15
+    Time: 1
     CustomCurve:
       serializedVersion: 2
       m_Curve: []
