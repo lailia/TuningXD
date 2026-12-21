@@ -159,6 +159,7 @@ public class PlayerWeaponHandler : MonoBehaviour
     //조준 시 한번만 실행
     public void CheckAim(bool isAimInput)
     {
-        playerScreenEffects.CheckAim(isAimInput);
+        if (weaponController.weapon.weapon != null)
+            playerScreenEffects.CheckAim(isAimInput);
     }
 }

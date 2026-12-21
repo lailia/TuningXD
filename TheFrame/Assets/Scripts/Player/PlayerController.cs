@@ -55,7 +55,7 @@ public class PlayerController : MonoBehaviour
         {
             player.SetAiming(true);
         }
-        else if(context.canceled)
+        else if (context.canceled)
         {
             player.SetAiming(false);
         }
@@ -76,7 +76,7 @@ public class PlayerController : MonoBehaviour
         KeyControl keyControl = context.control as KeyControl;
         Vector3 point = new Vector3();
 
-        switch(keyControl.keyCode)
+        switch (keyControl.keyCode)
         {
             case Key.Digit1:
                 point = targetPoint[1];
@@ -96,5 +96,14 @@ public class PlayerController : MonoBehaviour
         }
 
         player.Teleport(point);
+    }
+
+    //상호작용 버튼
+    public void OnInteract(InputAction.CallbackContext context)
+    {
+        if(context.performed)
+        {
+            player.Interact();
+        }
     }
 }

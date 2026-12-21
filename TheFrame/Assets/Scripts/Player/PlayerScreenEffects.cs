@@ -60,6 +60,7 @@ public class PlayerScreenEffects : MonoBehaviour
     {
         RecoilPivot();
         ScopeUpdate(Time.deltaTime);
+        FirstCameraPositionUpdate();
     }
 
     //발사 할 때 반동
@@ -113,45 +114,15 @@ public class PlayerScreenEffects : MonoBehaviour
     //조준 했는지 체크
     public void CheckAim(bool isAiming)
     {
-        Debug.Log(isAiming);
         if (isAiming)
         {
-                //FirstLookCameraRotation();
-            //    ScopeOn();
-        }
-        else
-        {
-            //ThirdLookCameraRotation();
-            //ScopeOff();
+            ScopeOn();
         }
 
         //카메라 변경
         thirdLookCamera.Priority.Value = isAiming ? 0 : 10;
         firstLookCamera.Priority.Value = isAiming ? 10 : 0;
     }
-
-    //3인칭에서 1인칭으로 변경할 때 카메라 회전값
-    //이전 코드
-    //void FirstLookCameraRotation()
-    //{
-    //    Quaternion cameraRotation = Camera.main.transform.rotation;
-
-    //    Quaternion localRotation = Quaternion.Inverse(rotationReference.rotation) * cameraRotation;
-
-    //    Vector3 angles = localRotation.eulerAngles;
-
-    //    float pitch = angles.x > 180f ?
-    //        angles.x - 360f : angles.x;
-
-    //    float pan = angles.y > 180f ?
-    //        angles.y - 360f : angles.y;
-
-    //    Debug.Log($"pitch : {pitch}");
-    //    Debug.Log($"pan : {pan}");
-
-    //    firstPanTilt.PanAxis.Value = angles.y;
-    //    firstPanTilt.TiltAxis.Value = Mathf.Clamp(pitch, -70f, 70f);
-    //}
 
     //3인칭에서 1인칭으로 바뀔 때 바라보는 방향 설정
     void FirstLookCameraRotation()
@@ -202,16 +173,26 @@ public class PlayerScreenEffects : MonoBehaviour
     //조준경 크기 작았다가 커짐
     void ScopeUpdate(float deltaTime)
     {
-        if (currentScopeScale >= scopeMaxScale)
+        if(!scopeOverlay.activeSelf)
         {
-            currentScopeScale = scopeMaxScale;
-
             return;
         }
 
-        currentScopeScale += scopeSpeed * deltaTime;
+        if (firstLookCamera.Priority.Value == 10f)
+        {
+            currentScopeScale += scopeSpeed * deltaTime;
+        }
+        else if (thirdLookCamera.Priority.Value == 10f)
+        {
+            currentScopeScale -= scopeSpeed * deltaTime;
+        }
 
         currentScopeScale = Mathf.Clamp(currentScopeScale, scopeMinScale, scopeMaxScale);
+
+        if(currentScopeScale<=scopeMinScale)
+        {
+            ScopeOff();
+        }
 
         scopeMask.localScale = new Vector3(currentScopeScale, currentScopeScale, 1f);
         scopeImage.localScale = new Vector3(currentScopeScale, currentScopeScale, 1f);
@@ -223,4 +204,30 @@ public class PlayerScreenEffects : MonoBehaviour
         if (scopeOverlay.activeSelf)
             scopeOverlay.SetActive(false);
     }
+
+    //1인칭 카메라 위치를 3인칭 카메라의 정면이도록 설정
+    void FirstCameraPositionUpdate()
+    {
+        Vector3 thirdPos = thirdLookCamera.transform.position;
+        Vector3 offset = thirdLookCamera.transform.forward * 3f;
+        //0.35f,2f,3f
+        Vector3 finalPos = thirdPos + offset;
+
+        rotationReference.transform.position = finalPos;
+
+        Quaternion cameraRotation = thirdLookCamera.transform.rotation;
+
+        Vector3 angles = cameraRotation.eulerAngles;
+
+        float pitch = angles.x > 180f ?
+            angles.x - 360f : angles.x;
+
+        float pan = angles.y > 180f ?
+            angles.y - 360f : angles.y;
+
+        //firstPanTilt.PanAxis.Value = angles.y;
+        firstPanTilt.PanAxis.Value = pan;
+        firstPanTilt.TiltAxis.Value = Mathf.Clamp(pitch, -70f, 70f);
+    }
+
 }

@@ -54,6 +54,18 @@ public class Player : MonoBehaviour, IDamageable
     //움직일 속도
     private Vector3 moveInput;
 
+    //상호작용 거리
+    public float interactDistance;
+    public LayerMask interactLayer;
+
+    //이전 상호작용 대상
+    [SerializeField]
+    private GameObject previousTarget;
+    //현재 상호작용 인터페이스
+    private IInteractable currentInteractable;
+
+    public GameObject InteractText;
+
     private void Start()
     {
         Init();
@@ -74,6 +86,8 @@ public class Player : MonoBehaviour, IDamageable
         {
             playerAni.SetBool("Reloading", false);
         }
+
+        CheckInteractable();
     }
 
     private void LateUpdate()
@@ -151,14 +165,14 @@ public class Player : MonoBehaviour, IDamageable
     //장착 무기 변경
     public void SetWeapon(WeaponInstance weapon)
     {
-        if (weapon!=null)
+        if (weapon.weapon != null)
         {
             playerWeaponHandler.SetWeapon(weapon);
             lookDistance = weapon.FinalRange();
         }
         else
         {
-            playerWeaponHandler.SetWeapon(weapon);
+            playerWeaponHandler.SetWeapon(new WeaponInstance());
             lookDistance = 20f;
         }
     }
@@ -245,5 +259,54 @@ public class Player : MonoBehaviour, IDamageable
             //사망
             currentHealth = 0f;
         }
+    }
+
+
+    //아이템 상호작용
+    private void CheckInteractable()
+    {
+        Ray ray = new Ray(Camera.main.transform.position, Camera.main.transform.forward);
+
+        GameObject currentTarget = null;
+
+        if (Physics.Raycast(ray, out RaycastHit hit, interactDistance, interactLayer))
+        {
+            currentTarget = hit.collider.gameObject;
+        }
+
+        if (previousTarget == currentTarget)
+        {
+            return;
+        }
+
+        previousTarget = currentTarget;
+        currentInteractable = null;
+
+        if (currentTarget != null)
+        {
+            currentInteractable = currentTarget.GetComponent<IInteractable>();
+            InteractText.SetActive(true);
+        }
+        else
+        {
+            InteractText.SetActive(false);
+        }
+    }
+
+    //상호작용 버튼 클릭
+    public void Interact()
+    {
+        if (currentInteractable != null)
+            currentInteractable.Interact();
+    }
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+
+        Vector3 origin = Camera.main.transform.position;
+        Vector3 direction = Camera.main.transform.forward;
+
+        Gizmos.DrawRay(origin, direction * interactDistance);
     }
 }
