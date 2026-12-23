@@ -29,9 +29,12 @@ public class Player : MonoBehaviour, IDamageable
     //플레이어가 바라볼 카메라 거리
     public float lookDistance;
 
+    //플레이어의 무기 관리 코드
     public PlayerWeaponHandler playerWeaponHandler;
     //캐릭터 컨트롤러 컴포넌트
     public CharacterController characterController;
+    //인벤토리
+    public Inventory inventory;
 
     //상체 트랜스폼
     public Transform spine;
@@ -69,6 +72,7 @@ public class Player : MonoBehaviour, IDamageable
     private void Start()
     {
         Init();
+        inventory.Init();
     }
 
     private void Update()
@@ -297,7 +301,10 @@ public class Player : MonoBehaviour, IDamageable
     public void Interact()
     {
         if (currentInteractable != null)
-            currentInteractable.Interact();
+        {
+            ItemInstance item = currentInteractable.Interact();
+            inventory.AddItem(item);
+        }
     }
 
     private void OnDrawGizmos()

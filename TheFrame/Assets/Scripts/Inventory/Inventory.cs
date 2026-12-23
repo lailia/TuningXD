@@ -92,7 +92,7 @@ public class Inventory : MonoBehaviour
                 case 0:
                     int rand = Random.Range(0, weaponDatas.Length);
                     WeaponInstance weapon = new WeaponInstance(weaponDatas[rand]);
-                    weapon.Initialize();
+                    weapon.Init();
                     AddItem(weapon);
                     break;
                 case 1:
@@ -111,7 +111,6 @@ public class Inventory : MonoBehaviour
 
             SlotUpdate(Type);
         }
-        
     }
 
     public void AddItem(ItemInstance item)
@@ -236,7 +235,6 @@ public class Inventory : MonoBehaviour
         }
         else
         {
-            Init();
             SlotUpdate(Type);
             gameObject.SetActive(true);
         }

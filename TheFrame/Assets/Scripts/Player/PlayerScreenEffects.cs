@@ -208,12 +208,12 @@ public class PlayerScreenEffects : MonoBehaviour
     //1인칭 카메라 위치를 3인칭 카메라의 정면이도록 설정
     void FirstCameraPositionUpdate()
     {
-        Vector3 thirdPos = thirdLookCamera.transform.position;
-        Vector3 offset = thirdLookCamera.transform.forward * 3f;
-        //0.35f,2f,3f
-        Vector3 finalPos = thirdPos + offset;
+        //Vector3 thirdPos = thirdLookCamera.transform.position;
+        //Vector3 offset = thirdLookCamera.transform.forward * 3f;
+        ////0.35f,2f,3f
+        //Vector3 finalPos = thirdPos + offset;
 
-        rotationReference.transform.position = finalPos;
+        //rotationReference.transform.position = finalPos;
 
         Quaternion cameraRotation = thirdLookCamera.transform.rotation;
 
@@ -229,5 +229,4 @@ public class PlayerScreenEffects : MonoBehaviour
         firstPanTilt.PanAxis.Value = pan;
         firstPanTilt.TiltAxis.Value = Mathf.Clamp(pitch, -70f, 70f);
     }
-
 }

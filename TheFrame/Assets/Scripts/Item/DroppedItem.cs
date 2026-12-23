@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class DroppedItem : MonoBehaviour
+public class DroppedItem : MonoBehaviour, IInteractable
 {
     //아이템 정보
     public ItemInstance itemInstance;
@@ -9,5 +9,12 @@ public class DroppedItem : MonoBehaviour
     public void Initialize(ItemInstance itemInstance)
     {
         this.itemInstance = itemInstance;
+    }
+
+    public ItemInstance Interact()
+    {
+        //destroy 실행
+
+        return itemInstance;
     }
 }

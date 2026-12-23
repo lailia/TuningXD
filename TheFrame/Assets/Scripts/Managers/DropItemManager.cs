@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class DropItemManager : MonoBehaviour
 {
@@ -7,7 +8,7 @@ public class DropItemManager : MonoBehaviour
     public GameObject DropItemPrefab;
 
     //모든 아이템 종류
-    public List<ItemInstance> items = new List<ItemInstance>();
+    public ItemManager itemManager;
 
     //아이템 생성
     public void CreateDropItem(Vector3 dropPos)
@@ -15,8 +16,17 @@ public class DropItemManager : MonoBehaviour
         GameObject dropItemObj = Instantiate(DropItemPrefab, dropPos, Quaternion.identity);
         DroppedItem dropItem = dropItemObj.GetComponent<DroppedItem>();
 
-        ItemInstance itemInstance = items[Random.Range(0, items.Count)];
+        ItemInstance itemInstance = itemManager.RandomItemGeneration();
 
         dropItem.Initialize(itemInstance);
+    }
+
+    //아이템 생성 키 액션
+    public void OnGenerateItem(InputAction.CallbackContext context)
+    {
+        if(context.performed)
+        {
+            CreateDropItem(transform.position);
+        }
     }
 }

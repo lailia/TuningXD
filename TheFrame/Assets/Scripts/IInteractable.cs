@@ -1,4 +1,4 @@
 public interface IInteractable
 {
-    void Interact();
+    ItemInstance Interact();
 }

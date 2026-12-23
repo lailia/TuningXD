@@ -163,7 +163,7 @@ public class Enemy : MonoBehaviour, IDamageable
         detectionZone.Init(detectRadius);
 
         WeaponInstance weapon = new WeaponInstance(weaponData);
-        weapon.Initialize();
+        weapon.Init();
         enemyWeaponHandler.Initialize(weapon, poolManager);
 
         this.dropItemManager = dropItemManager;
