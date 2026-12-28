@@ -3499,7 +3499,7 @@ Transform:
   m_GameObject: {fileID: 419127219}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 30.517141, y: 2.4999998, z: 0.95509124}
+  m_LocalPosition: {x: 30.517141, y: 2.5000002, z: 0.95509124}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6507,7 +6507,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 474968524}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.000000035562408, y: 0.08651469, z: -0.000000006492137, w: 0.99625057}
+  m_LocalRotation: {x: -0.000000027200931, y: 0.08651463, z: 0.000000003148696, w: 0.99625057}
   m_LocalPosition: {x: 30, y: 2.5, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -16797,6 +16797,7 @@ GameObject:
   - component: {fileID: 1830260236}
   - component: {fileID: 1830260237}
   - component: {fileID: 1830260238}
+  - component: {fileID: 1830260239}
   - component: {fileID: 1830260233}
   m_Layer: 0
   m_Name: Player
@@ -16893,14 +16894,9 @@ MonoBehaviour:
   lookDistance: 20
   playerWeaponHandler: {fileID: 429835085}
   characterController: {fileID: 1830260233}
+  interactionController: {fileID: 1830260239}
   inventory: {fileID: 1246927367}
   spine: {fileID: 429908592}
-  interactDistance: 5
-  interactLayer:
-    serializedVersion: 2
-    m_Bits: 1024
-  previousTarget: {fileID: 0}
-  InteractText: {fileID: 1662701070}
 --- !u!114 &1830260238
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16913,7 +16909,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 577e0811642c5ff4c8292b3240632817, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerScreenEffects
-  t: 3
   AmmoText: {fileID: 2015209034}
   reloadText: {fileID: 1225091942}
   thirdLookCamera: {fileID: 474968529}
@@ -16928,6 +16923,29 @@ MonoBehaviour:
   recoilPer: 1
   per1: 3
   per2: 2
+--- !u!114 &1830260239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1830260232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9f7a6fc71de456409af7cdae4f8e572, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractionController
+  interactDistance: 2
+  screenRadius: 0.3
+  interactLayer:
+    serializedVersion: 2
+    m_Bits: 1024
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 576
+  previousTarget: {fileID: 0}
+  detectedObjects: []
+  InteractText: {fileID: 0}
 --- !u!1 &1850011225
 GameObject:
   m_ObjectHideFlags: 0
@@ -18479,7 +18497,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1987051005}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.000000035855788, y: 0.08651469, z: -0.000000003113727, w: 0.99625057}
+  m_LocalRotation: {x: -0.000000027268724, y: 0.08651463, z: 0.0000000023680222, w: 0.99625057}
   m_LocalPosition: {x: 30, y: 2.5, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
